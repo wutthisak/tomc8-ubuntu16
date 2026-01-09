@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    restart: always
+
+  tomcat:
+    image: ubuntu16-tomcat8:latest
+    #container_name: tomcat8
+    #ports:
+    #  - "8080:8080"
+    ports:
+      - "8080"
+    #expose:
+    #  - "8080"
+    mem_limit: 8g
+    mem_reservation: 4g
+    environment:
+      - TZ=Asia/Bangkok
+      - JAVA_OPTS=-Xms4g -Xmx6g -XX:+UseG1GC -XX:MaxGCPauseMillis=200 -XX:+DisableExplicitGC
+    volumes:
+      - ./webapps/:/opt/tomcat/webapps/
+      #- ./conf/server.xml:/opt/tomcat/conf/server.xml
+      #- ./conf/context.xml:/opt/tomcat/conf/context.xml
+      - ./conf/:/opt/tomcat/conf/
+      - ./lib:/opt/tomcat/lib
+    depends_on:
+      - redis
+    restart: always
